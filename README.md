@@ -9,7 +9,7 @@
 | Трек | Режим | Акцент | Папка | Владелец |
 |---|---|---|---|---|
 | AR Клиника (Хирург) | WebAR + 3D-fallback | `#06B6D4` | `member-1-ar-clinic/` | Участник 1 |
-| AR Электроника и робототехника | WebAR + SVG/3D-fallback | `#F59E0B` | `member-2-ar-robotics/` | Участник 2 |
+| PraktiQ (анализ данных: SQL, Python; оператор станка с ЧПУ) | sql.js + Pyodide + Three.js | `#F59E0B` | `member-2-praktiq/` | Участник 2 |
 | AR Electronics / ElektroLab (электроника, робототехника) | 3D-лаборатория (Three.js) | `#8B5CF6` | `member-3-ar-electronics/` | Участник 3 |
 | VR Автосервис | WebXR / A-Frame + 360°/AR | `#10B981` | `member-4-vr-car-service/` | Участник 4 |
 | Хаб, дизайн-система, движок | — | `#60A5FA` | `index.html`, `shared/` | Shared-owner (тимлид) |
@@ -29,7 +29,7 @@
 │   ├── core.js                   # Движок window.PSim              → PROMPT-00
 │   └── hub.js                    # Логика хаба и анкеты            → PROMPT-00
 ├── member-1-ar-clinic/           # index.html, style.css, app.js   → PROMPT-01
-├── member-2-ar-robotics/         # index.html, style.css, app.js   → PROMPT-02
+├── member-2-praktiq/             # index.html, styles.css, app.js, cnc.*  (PraktiQ)
 ├── member-3-ar-electronics/      # index.html, style.css, app.js   (ElektroLab)
 ├── member-4-vr-car-service/      # index.html, style.css, app.js   → PROMPT-04
 └── docs/
