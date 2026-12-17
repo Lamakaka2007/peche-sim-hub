@@ -9,7 +9,7 @@
 | Трек | Режим | Акцент | Папка | Владелец |
 |---|---|---|---|---|
 | AR Клиника (Хирург) | WebAR + 3D-fallback | `#06B6D4` | `member-1-ar-clinic/` | Участник 1 |
-| PraktiQ (анализ данных: SQL, Python; оператор станка с ЧПУ) | sql.js + Pyodide + Three.js | `#F59E0B` | `member-2-praktiq/` | Участник 2 |
+| PraktiQ (очистка данных и отчёт; оператор станка с ЧПУ) | Three.js | `#F59E0B` | `member-2-praktiq/` | Участник 2 |
 | AR Electronics / ElektroLab (электроника, робототехника) | 3D-лаборатория (Three.js) | `#8B5CF6` | `member-3-ar-electronics/` | Участник 3 |
 | VR Автосервис | WebXR / A-Frame + 360°/AR | `#10B981` | `member-4-vr-car-service/` | Участник 4 |
 | Хаб, дизайн-система, движок | — | `#60A5FA` | `index.html`, `shared/` | Shared-owner (тимлид) |
