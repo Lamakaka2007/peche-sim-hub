@@ -592,6 +592,26 @@ select {
   width: 100%;
 }
 
+.ps-btn[hidden] {
+  display: none;
+}
+
+.el-home-link {
+  margin-left: auto;
+  text-decoration: none;
+}
+
+@media (max-width: 520px) {
+  .ps-topbar__inner {
+    gap: var(--ps-space-2);
+  }
+
+  .el-home-link {
+    gap: 4px;
+    padding: 0 var(--ps-space-2);
+  }
+}
+
 .ps-chip {
   display: inline-flex;
   align-items: center;
@@ -1051,15 +1071,6 @@ select {
   display: flex;
   flex-direction: column;
   gap: 6px;
-}
-
-.ps-cert__qr {
-  width: 104px;
-  height: 104px;
-  padding: 6px;
-  background: #FFFFFF;
-  border-radius: var(--ps-radius-sm);
-  flex-shrink: 0;
 }
 
 .el-radar-wrap {

@@ -493,7 +493,7 @@
   /* 6. Сертификат                                                            */
   /* ======================================================================== */
 
-  const titleOf = (track) => TRACK_TITLES[track] || { az: 'PeşəSim', ru: 'PeşəSim' };
+  const titleOf = (track) => TRACK_TITLES[track] || { az: 'PraktIQ', ru: 'PraktIQ' };
   const accentName = (track) => '--ps-track-' + (track in TRK ? track : 'hub');
 
   const cert = {
@@ -501,7 +501,7 @@
     render(attempt, element) {
       const fact = (k, v, cls) => el('div' + (cls || ''), null, el('dt', null, t(k)), el('dd', null, v));
       const card = el('article.ps-cert', { style: '--ps-accent:var(' + accentName(attempt.track) + ')', 'aria-label': t('cert.title') },
-        el('header.ps-cert__head', null, el('span.ps-cert__brand', { html: icon('logo') + '<span>PeşəSim</span>' }), el('span.ps-cert__kind', null, t('cert.title'))),
+        el('header.ps-cert__head', null, el('span.ps-cert__brand', { html: icon('logo') + '<span>PraktIQ</span>' }), el('span.ps-cert__kind', null, t('cert.title'))),
         el('div.ps-cert__main', null,
           el('div', null,
             el('p.ps-cert__name', null, store.profile().name || t('cert.noName')),
@@ -548,7 +548,7 @@
       g.lineWidth = 2;
       g.strokeRect(36, 36, W - 72, H - 72);
 
-      text('PeşəSim', 84, 112, font(700, 34, 'display'), accent);
+      text('PraktIQ', 84, 112, font(700, 34, 'display'), accent);
       text(t('cert.title'), W - 84, 110, font(400, 22, 'body'), css('--ps-text-2'), 'right');
       text(name, 84, 236, fit(name, 600, 56, 740, 'display'), css('--ps-text'));
       const title = tr(titleOf(attempt.track));
@@ -644,7 +644,7 @@
         el('button', { type: 'button', lang: l, 'data-lang': l, 'aria-pressed': String(l === current), onclick: () => i18n.set(l) }, l.toUpperCase())));
       const hub = button('.ps-btn--ghost.ps-btn--sm.ps-topbar__hub', t('common.hub'), 'home', leave, { 'aria-label': t('common.hub') });
       ui.topbar.replaceChildren(
-        el('a.ps-topbar__brand', { href: '../index.html', onclick: leave, html: icon('logo') + '<span>PeşəSim</span>', 'aria-label': 'PeşəSim' }),
+        el('a.ps-topbar__brand', { href: '../index.html', onclick: leave, html: icon('logo') + '<span>PraktIQ</span>', 'aria-label': 'PraktIQ' }),
         el('div.ps-topbar__track', { title: tr(cfg.title) }, el('i.ps-topbar__dot'), el('span.ps-topbar__title', null, tr(cfg.title)),
           (cfg.mode || []).map((x) => el('span.ps-badge-mode', null, x))),
         el('div.ps-topbar__progress', null, el('span', null, label),

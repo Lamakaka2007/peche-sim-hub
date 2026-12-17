@@ -1631,11 +1631,11 @@ function confirmLeave() {
 function topbar({ step = null, onExit = null } = {}) {
   const langs = h('div.cln-seg', { role: 'group', 'aria-label': 'AZ / RU' }, ['az', 'ru'].map((l) => h('button', { type: 'button', 'aria-pressed': String(lang() === l), onclick: () => setLang(l) }, l.toUpperCase())));
   $('ps-topbar').replaceChildren(h('div.cln-bar', {},
-    h('a.cln-bar__brand', { href: '../index.html' }, 'PeşəSim'), h('span.cln-bar__title', {}, tr(UI.title)), h('span.ps-badge-mode', {}, '3D'), h('span.cln-bar__spacer'),
+    h('a.cln-bar__brand', { href: '../index.html' }, 'PraktIQ'), h('span.cln-bar__title', {}, tr(UI.title)), h('span.ps-badge-mode', {}, '3D'), h('span.cln-bar__spacer'),
     step && h('span.cln-bar__step', {}, step), h('span.cln-bar__timer', { 'data-timer': true }), langs,
     onExit && h('button.ps-btn.ps-btn--ghost.ps-btn--sm', { type: 'button', onclick: onExit }, tr(UI.overview))));
   document.documentElement.lang = lang();
-  document.title = `${tr(UI.title)} · PeşəSim`;
+  document.title = `${tr(UI.title)} · PraktIQ`;
 }
 
 /**

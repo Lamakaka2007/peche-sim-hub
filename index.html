@@ -1,6 +1,128 @@
+<!DOCTYPE html>
 <!--
-  index.html — главный хаб: карточки 4 симуляций + диагностика-анкета
-  Владелец: Shared-owner (тимлид)
-  ФАЙЛ-ЗАГЛУШКА. Код пишет ИИ участника по промпту: docs/PROMPT-00-shared-and-hub.md
-  Перед работой прочитать: docs/00-CONTRACT.md
+  index.html: PraktIQ ana səhifəsi. Dörd layihəyə keçid.
+  Azərbaycan mətni birbaşa HTML-dədir, rus mətni data-ru atributundadır. Dili shared/hub.js dəyişir.
+  Keçidlər adi linklərdir və JavaScript olmadan da işləyir.
 -->
+<html lang="az">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>PraktIQ</title>
+  <meta name="description" content="PraktIQ: peşələri brauzerdə risksiz sınamaq üçün tədris platforması. Stomatologiya, data və CNC, elektronika, avtoservis.">
+  <meta name="theme-color" content="#0A0E14">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+  <link rel="stylesheet" href="shared/design-system.css">
+  <style>
+    .hub {
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      gap: var(--ps-space-4);
+      min-height: 100vh;
+      min-height: 100dvh;
+      padding: var(--ps-space-4) max(var(--ps-space-4), env(safe-area-inset-left));
+      background-image: none;
+    }
+    .hub__top { display: flex; justify-content: flex-end; min-height: 46px; }
+    .hub__main { align-self: center; width: 100%; max-width: 880px; margin: 0 auto; }
+    .hub h1 { margin: 0; font: 700 clamp(2.5rem, 1.9rem + 2.6vw, 4rem) / 1.05 var(--ps-font-display); letter-spacing: -0.02em; }
+    .hub__lead { margin: var(--ps-space-2) 0 0; color: var(--ps-text-2); font-size: var(--ps-fs-md); }
+    .hub__grid { display: grid; gap: var(--ps-space-3); margin: var(--ps-space-5) 0 0; padding: 0; list-style: none; }
+    .hub__card {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: center;
+      column-gap: var(--ps-space-4);
+      height: 100%;
+      min-height: 84px;
+      padding: var(--ps-space-3) var(--ps-space-4);
+      border: 1px solid var(--ps-border-strong);
+      border-radius: var(--ps-radius);
+      background: var(--ps-surface);
+      color: var(--ps-text);
+      text-decoration: none;
+    }
+    .hub__card:hover { border-color: var(--ps-accent); background: var(--ps-surface-2); }
+    .hub__card:active { transform: translateY(1px); }
+    .hub__card svg { width: 32px; height: 32px; color: var(--ps-accent); }
+    .hub__name { display: block; font: 600 var(--ps-fs-lg) / 1.3 var(--ps-font-display); }
+    .hub__note { display: block; margin-top: 2px; color: var(--ps-text-2); font-size: var(--ps-fs-sm); line-height: 1.4; }
+    .hub__foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 var(--ps-space-4); width: 100%; max-width: 880px; margin: 0 auto; color: var(--ps-text-2); font-size: var(--ps-fs-sm); }
+    .hub__foot a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ps-text-2); text-underline-offset: 3px; }
+    .hub__foot a:hover { color: var(--ps-text); }
+
+    @media (min-width: 720px) {
+      .hub { padding: var(--ps-space-5); }
+      .hub__lead { font-size: var(--ps-fs-lg); }
+      .hub__grid { grid-template-columns: 1fr 1fr; gap: var(--ps-space-4); margin-top: var(--ps-space-6); }
+      .hub__card { grid-template-columns: 1fr; align-content: start; row-gap: var(--ps-space-5); padding: var(--ps-space-5); }
+      .hub__card svg { width: 40px; height: 40px; }
+      .hub__name { font-size: var(--ps-fs-xl); }
+      .hub__note { margin-top: var(--ps-space-1); font-size: var(--ps-fs-md); }
+    }
+  </style>
+  <script src="shared/core.js"></script>
+</head>
+<body data-track="hub" class="hub">
+  <header class="hub__top">
+    <div id="hub-lang" class="ps-topbar__lang" role="group" aria-label="Dil / Язык" hidden>
+      <button type="button" lang="az" data-lang="az" aria-pressed="true">AZ</button>
+      <button type="button" lang="ru" data-lang="ru" aria-pressed="false">RU</button>
+    </div>
+  </header>
+
+  <main class="hub__main">
+    <h1>PraktIQ</h1>
+    <p class="hub__lead" data-ru="Попробуйте профессию без риска.">Peşəni brauzerdə, risksiz sınayın.</p>
+
+    <ul class="hub__grid">
+      <li>
+        <a class="hub__card" href="member-1-ar-clinic/index.html" style="--ps-accent:var(--ps-track-clinic)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5.500c-1.500-1.300-3.200-2-4.800-2C4.800 3.500 3.500 5.500 3.500 8c0 2.300 1 3.800 1.500 5.800.5 2.200.6 6.700 2.600 6.700s1.700-5.500 4.400-5.500 2.400 5.500 4.400 5.500 2.100-4.500 2.600-6.700c.5-2 1.500-3.500 1.500-5.800 0-2.500-1.300-4.500-3.700-4.500-1.600 0-3.300.7-4.800 2Z"/></svg>
+          <span>
+            <span class="hub__name" data-ru="Стоматология">Stomatologiya</span>
+            <span class="hub__note" data-ru="Осмотрите и вылечите зуб">Dişi müayinə və müalicə edin</span>
+          </span>
+        </a>
+      </li>
+      <li>
+        <a class="hub__card" href="member-2-praktiq/index.html" style="--ps-accent:var(--ps-track-it)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.500 2.500h7V7L14 9v4.500l-2 2-2-2V9L8.500 7V2.500ZM10 11.500l4-1.500M8.500 16.500h-5v5h17v-5h-5"/></svg>
+          <span>
+            <span class="hub__name" data-ru="Данные и ЧПУ">Data və CNC</span>
+            <span class="hub__note" data-ru="Очистите таблицу, запустите станок">Cədvəli təmizləyin, dəzgahı işə salın</span>
+          </span>
+        </a>
+      </li>
+      <li>
+        <a class="hub__card" href="member-3-ar-electronics/index.html" style="--ps-accent:var(--ps-track-robotics)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.500" y="5.500" width="13" height="13" rx="2"/><path d="M9.500 9.500h5v5h-5zM9 2.500v3M15 2.500v3M9 18.500v3M15 18.500v3M2.500 9h3M2.500 15h3M18.500 9h3M18.500 15h3"/></svg>
+          <span>
+            <span class="hub__name" data-ru="Электроника">Elektronika</span>
+            <span class="hub__note" data-ru="10 лабораторий: соберите схему">10 laboratoriya: dövrəni yığın</span>
+          </span>
+        </a>
+      </li>
+      <li>
+        <a class="hub__card" href="member-4-vr-car-service/index.html" style="--ps-accent:var(--ps-track-car)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 11 2-5.200A2 2 0 0 1 7.900 4.500h8.200A2 2 0 0 1 18 5.800l2 5.200M4 11h16a1.500 1.500 0 0 1 1.500 1.500v5h-19v-5A1.500 1.500 0 0 1 4 11ZM4.500 17.500v2.500M19.500 17.500v2.500M6 14.300h2M16 14.300h2"/></svg>
+          <span>
+            <span class="hub__name" data-ru="Автосервис">Avtoservis</span>
+            <span class="hub__note" data-ru="Проверьте и замените аккумулятор">Akkumulyatoru yoxlayın, dəyişdirin</span>
+          </span>
+        </a>
+      </li>
+    </ul>
+  </main>
+
+  <footer class="hub__foot">
+    <span data-ru="Учебная платформа">Tədris platforması</span>
+    <a href="https://github.com/Lamakaka2007/peche-sim-hub">GitHub</a>
+  </footer>
+
+  <script src="shared/hub.js"></script>
+</body>
+</html>

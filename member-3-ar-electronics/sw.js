@@ -1,9 +1,9 @@
-const CACHE_NAME = 'elektrolab-v10-3d';
+const CACHE_NAME = 'elektrolab-v11-3d';
 const ASSETS = [
   './',
   './index.html',
-  './style.css?v=10',
-  './app.js?v=10',
+  './style.css?v=11',
+  './app.js?v=11',
   './manifest.json'
 ];
 

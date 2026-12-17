@@ -1972,7 +1972,7 @@
     Hud.watch();
   }
 
-  const setTitle = () => { document.title = T('car.title') + ' · PeşəSim'; };
+  const setTitle = () => { document.title = T('car.title') + ' · PraktIQ'; };
   document.addEventListener('psim:lang', () => {
     setTitle();
     if (run) { UI.renderModes(); UI.renderWalk(); }

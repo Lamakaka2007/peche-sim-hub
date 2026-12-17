@@ -17,4 +17,4 @@ Azərbaycan peşə məktəbi məzunları üçün hazırlanmış interaktiv **3D 
   10. Məntiq Qapıları (`AND` / `OR`)
 - **Tam Ekran 3D Konstruktor**: Komponentləri 3D masa üzərində sürüşdürmək, naqildən ayırıb-qoşmaq və yeni hissələr əlavə etmək.
 - **Virtual Multimetr & Canlı Osilloqraf**: Gərginlik (`V`), Cərəyan (`mA`), Müqavimət (`Ω`), Güc (`mW`) və real vaxt siqnal dalğaları.
-- **Bacarıq Təsdiqi və Sertifikat**: Radar diaqramı, Bar qrafik, Gap analizi və QR-kodlu məzun pasportu.
+- **Bacarıq Təsdiqi və Sertifikat**: Radar diaqramı, Bar qrafik, Gap analizi və məzun pasportu.

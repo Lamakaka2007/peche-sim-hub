@@ -158,7 +158,6 @@ const el = {
   certStatus: document.getElementById('el-cert-status'),
   certHeadline: document.getElementById('el-cert-headline'),
   certId: document.getElementById('el-cert-id'),
-  certQr: document.getElementById('el-cert-qr'),
   radarSvg: document.getElementById('el-radar-svg'),
   skillBars: document.getElementById('el-skill-bars'),
   gapList: document.getElementById('el-gap-list')
@@ -1951,7 +1950,11 @@ function openCertificateModal() {
   const avg = Math.round((assembly + diagnostics + safety + physics) / 4);
   const doneCount = Object.values(state.completedLabs).filter(Boolean).length;
 
-  el.certHeadline.textContent = `Elektrik və Robotika üzrə Təsdiqlənmiş Məzun — ${avg}%`;
+  el.certHeadline.textContent = doneCount === 10
+    ? `Elektrik və Robotika üzrə Təsdiqlənmiş Məzun — ${avg}%`
+    : doneCount > 0
+      ? `Elektrik və Robotika üzrə ilkin nəticə — ${avg}%`
+      : 'Hələ heç bir laboratoriya tamamlanmayıb';
   el.certId.textContent = `ID: ${state.attemptId} • Tamamlanan: ${doneCount}/10`;
   el.certStatus.textContent = doneCount === 10 ? 'Tam Sertifikatlaşdırılıb' : 'İlkin Bacarıq Hesabatı';
 
@@ -1972,7 +1975,6 @@ function openCertificateModal() {
 
   renderRadarChart([assembly, diagnostics, safety, physics]);
   renderGapAnalysis({ assembly, diagnostics, safety, physics }, doneCount);
-  renderQrSvg(`${state.attemptId}|SCORE:${avg}|LABS:${doneCount}`);
   el.certModal.hidden = false;
 }
 
@@ -1996,20 +1998,6 @@ function renderGapAnalysis(scores, doneCount) {
   if (scores.diagnostics < 80) tips.push('Diaqnostika: Zədəli dövrədə TP1–TP4 nöqtələrini ardıcıl yoxlayın.');
   if (tips.length === 0) tips.push('Əla nəticə! Bütün Elektronika və Robotika laboratoriyalarını uğurla tamamladınız.');
   el.gapList.innerHTML = tips.map((t) => `<li>${t}</li>`).join('');
-}
-
-function renderQrSvg(seed) {
-  const size = 15;
-  let hash = 2166136261;
-  for (let i = 0; i < seed.length; i++) { hash ^= seed.charCodeAt(i); hash = Math.imul(hash, 16777619); }
-  let cells = '';
-  for (let y = 0; y < size; y++) {
-    for (let x = 0; x < size; x++) {
-      const isCorner = (x < 4 && y < 4) || (x >= size - 4 && y < 4) || (x < 4 && y >= size - 4);
-      if (isCorner || (((hash >>> ((x * 7 + y * 13) % 24)) ^ (x * y)) & 1)) cells += `<rect x="${x}" y="${y}" width="1" height="1" fill="#0A0E14"/>`;
-    }
-  }
-  el.certQr.innerHTML = `<svg viewBox="0 0 ${size} ${size}" width="100%" height="100%" shape-rendering="crispEdges">${cells}</svg>`;
 }
 
 /* ==========================================================================
