@@ -5,6 +5,7 @@
   Архитектура
     STR / OBJ   тексты AZ/RU
     A-Frame     car-clickable, car-panel, car-hood, car-multimeter-display
+    Walk        ходьба по боксу и столкновения с препятствиями
     W (world)   3D-сцена: создаётся один раз, шаги меняют только состояние и точку обзора
     UI          HTML поверх сцены: панель выбора, список объектов, режимы 360°/VR/AR
     Hud         те же тексты и кнопки внутри шлема (HTML в VR не виден)
@@ -31,7 +32,10 @@
       'car.ui.list': 'Obyektlərin siyahısı',
       'car.ui.close': 'Bağla',
       'car.ui.empty': 'İndi seçiləcək obyekt yoxdur.',
-      'car.ui.hint': 'Ətrafa baxmaq üçün sürüşdürün, seçmək üçün obyektə toxunun',
+      'car.ui.hint': 'Baxmaq üçün sürüşdürün, gəzmək üçün WASD və ya oxlar, seçmək üçün obyektə klikləyin',
+      'car.ui.hintTouch': 'Baxmaq üçün sürüşdürün, gəzmək üçün ox düymələri, seçmək üçün obyektə toxunun',
+      'car.ui.forward': 'İrəli get',
+      'car.ui.back': 'Geri get',
       'car.ui.modes': 'Baxış rejimi',
       'car.ui.mode360': '360°',
       'car.ui.modeVR': 'VR-a daxil ol',
@@ -79,7 +83,10 @@
       'car.ui.list': 'Список объектов',
       'car.ui.close': 'Закрыть',
       'car.ui.empty': 'Сейчас нет объектов для выбора.',
-      'car.ui.hint': 'Перетаскивайте, чтобы осмотреться. Нажмите на объект, чтобы выбрать его',
+      'car.ui.hint': 'Осмотреться — тяните мышью, ходить — WASD или стрелки, выбрать — клик по объекту',
+      'car.ui.hintTouch': 'Осмотреться — ведите пальцем, ходить — кнопки со стрелками, выбрать — тап по объекту',
+      'car.ui.forward': 'Идти вперёд',
+      'car.ui.back': 'Идти назад',
       'car.ui.modes': 'Режим просмотра',
       'car.ui.mode360': '360°',
       'car.ui.modeVR': 'Войти в VR',
@@ -168,10 +175,13 @@
   const T = (key, x) => both(key, x)[lang()];
   const joinText = (list, sep) => ({ az: list.map((t) => t.az).join(sep), ru: list.map((t) => t.ru).join(sep) });
   const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const TOUCH = window.matchMedia('(pointer: coarse)').matches;
   const isMobile = !!(PSim.device && PSim.device.isMobile);
 
   const ICON = {
     list: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
+    up: '<path d="M12 19V5M5 12l7-7 7 7"/>',
+    down: '<path d="M12 5v14M19 12l-7 7-7-7"/>',
     close: '<path d="M18 6 6 18M6 6l12 12"/>',
     check: '<path d="M20 6 9 17l-5-5"/>',
     warn: '<path d="m21.7 18-8-14a2 2 0 0 0-3.4 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3ZM12 9v4M12 17h.01"/>',
@@ -232,6 +242,7 @@
       if (!W.rendering || reducedMotion()) { apply(1); return; }
       this.list.push({ key, dur, t: 0, apply });
     },
+    has(key) { return this.list.some((tw) => tw.key === key); },
     stop(key) { this.list = this.list.filter((tw) => tw.key !== key); },
     finish() { const all = this.list; this.list = []; all.forEach((tw) => tw.apply(1)); },
     tick(dt) {
@@ -449,7 +460,7 @@
     });
 
     /* Покадровый цикл модуля. */
-    AF.registerComponent('car-loop', { tick(time, dt) { Tweens.tick(dt); W.tick(time); } });
+    AF.registerComponent('car-loop', { tick(time, dt) { Tweens.tick(dt); W.tick(time, dt); } });
 
     /* car-boxes — несколько коробок одной геометрией.
        car-profile — профиль кузова: points — контур вида сбоку [z, y] от нижней точки к нижней,
@@ -941,7 +952,8 @@
       const rig = this.els.rig.object3D;
       const from = rig.position.clone();
       const to = new THREE.Vector3(...v.p);
-      const start = [rig.rotation.y, look.pitchObject.rotation.x, look.yawObject.rotation.y];
+      const turn = look.yawObject.rotation.y;
+      const start = [rig.rotation.y, look.pitchObject.rotation.x, Math.atan2(Math.sin(turn), Math.cos(turn))];
       const end = [THREE.MathUtils.degToRad(v.yaw), THREE.MathUtils.degToRad(v.pitch), 0];
       const apply = (k) => {
         const mix = (i) => start[i] + (end[i] - start[i]) * k;
@@ -950,11 +962,12 @@
         look.pitchObject.rotation.x = mix(1);
         look.yawObject.rotation.y = mix(2);
       };
-      /* в шлеме плавный полёт камеры укачивает, поэтому переносим сразу */
-      if (instant || first || this.immersive) { Tweens.stop('view'); apply(1); } else Tweens.run('view', 1100, apply);
+      /* в шлеме плавный полёт укачивает, а издалека он прошёл бы сквозь машину: переносим сразу */
+      if (instant || first || this.immersive || from.distanceTo(to) > 2) { Tweens.stop('view'); apply(1); } else Tweens.run('view', 1100, apply);
     },
 
-    tick(time) {
+    tick(time, dt) {
+      Walk.tick(dt);
       this.els.car.object3D.position.y = this.engine && !reducedMotion() ? Math.sin(time * 0.09) * 0.0022 * this.engine : 0;
     },
 
@@ -971,6 +984,7 @@
       const world = this.els.world.object3D;
       const rig = this.els.rig;
       this.immersive = mode;
+      Walk.stop();
       Tweens.finish();
       /* AR: бокс скрываем, машина 1:10 стоит на полу перед пользователем */
       this.els.room.object3D.visible = !ar;
@@ -983,6 +997,7 @@
           const el = document.createElement('a-entity');
           el.setAttribute('laser-controls', 'hand: ' + hand);
           el.setAttribute('raycaster', 'objects: ' + HIT + '; far: 12; lineColor: ' + this.accent + '; lineOpacity: 0.8');
+          el.addEventListener('thumbstickmoved', (e) => Walk.stick(hand, e.detail.x, e.detail.y));
           rig.appendChild(el);
           return el;
         });
@@ -1009,7 +1024,81 @@
   };
 
   /* ======================================================================== */
-  /* 6. Звук двигателя (WebAudio, без файлов)                                  */
+  /* 6. Ходьба: WASD и стрелки, кнопки на телефоне, стик контроллера в VR      */
+  /* ======================================================================== */
+
+  const Walk = {
+    SPEED: 1.7,    /* м/с; в шлеме медленнее, чтобы не укачивало */
+    SPEED_VR: 1.1,
+    RADIUS: 0.3,   /* ближе к препятствию подойти нельзя */
+    ROOM: { x: 4.2, zMin: -3.8, zMax: 5.6 },
+    /* препятствия на полу: центр x, z; половины размеров; поворот в градусах */
+    BLOCKS: [
+      [0, 0, 0.85, 1.95, 0],
+      [-1.55, -0.35, 0.17, 0.2, 0],
+      [1.55, -0.35, 0.17, 0.2, 0],
+      [BENCH.x, BENCH.z, 0.9, 0.34, BENCH.yaw],
+      [3.2, -1.4, 0.45, 0.25, -60]
+    ],
+    KEYS: {
+      KeyW: [0, 1], ArrowUp: [0, 1], KeyS: [0, -1], ArrowDown: [0, -1],
+      KeyA: [-1, 0], ArrowLeft: [-1, 0], KeyD: [1, 0], ArrowRight: [1, 0]
+    },
+    held: new Map(), /* источник → [вправо, вперёд] */
+
+    press(source, dir) { this.held.set(source, dir); UI.hideHint(); },
+    release(source) { this.held.delete(source); },
+    stop() { this.held.clear(); },
+    stick(hand, x, y) {
+      if (Math.hypot(x, y) < 0.2) this.release(hand);
+      else this.press(hand, [x, -y]);
+    },
+
+    blocked(x, z) {
+      const { ROOM, RADIUS } = this;
+      if (Math.abs(x) > ROOM.x || z < ROOM.zMin || z > ROOM.zMax) return true;
+      return this.BLOCKS.some(([cx, cz, hx, hz, yaw]) => {
+        const a = yaw * Math.PI / 180;
+        const dx = x - cx;
+        const dz = z - cz;
+        return Math.abs(dx * Math.cos(a) - dz * Math.sin(a)) < hx + RADIUS &&
+          Math.abs(dx * Math.sin(a) + dz * Math.cos(a)) < hz + RADIUS;
+      });
+    },
+
+    tick(dt) {
+      if (!this.held.size || !run || run.done || W.immersive === 'ar' || Tweens.has('view')) return;
+      let right = 0;
+      let ahead = 0;
+      this.held.forEach(([r, f]) => { right += r; ahead += f; });
+      const len = Math.hypot(right, ahead);
+      if (len < 0.01) return;
+      const step = (W.immersive ? this.SPEED_VR : this.SPEED) * Math.min(dt, 50) / 1000 * Math.min(1, len) / len;
+
+      /* идём туда, куда смотрит камера, но только по полу */
+      const cam = W.cam.object3D;
+      const look = cam.getWorldDirection(new THREE.Vector3()).negate();
+      const flat = Math.hypot(look.x, look.z) || 1;
+      const fx = look.x / flat;
+      const fz = look.z / flat;
+      const dx = (fx * ahead - fz * right) * step;
+      const dz = (fz * ahead + fx * right) * step;
+
+      /* упёрлись — скользим вдоль препятствия; если уже внутри, выйти можно всегда */
+      const at = cam.getWorldPosition(new THREE.Vector3());
+      const inside = this.blocked(at.x, at.z);
+      const free = (x, z) => inside || !this.blocked(at.x + x, at.z + z);
+      const move = [[dx, dz], [dx, 0], [0, dz]].find(([x, z]) => free(x, z));
+      if (!move) return;
+      const rig = W.els.rig.object3D.position;
+      rig.x += move[0];
+      rig.z += move[1];
+    }
+  };
+  window.addEventListener('blur', () => Walk.stop());
+
+  /* ======================================================================== */
+  /* 7. Звук двигателя (WebAudio, без файлов)                                  */
   /* ======================================================================== */
 
   const Sound = {
@@ -1046,7 +1135,7 @@
   };
 
   /* ======================================================================== */
-  /* 7. HTML-интерфейс шага                                                    */
+  /* 8. HTML-интерфейс шага                                                    */
   /* ======================================================================== */
 
   let run = null; /* текущий шаг: { api, step, logic, panel, done, timers } */
@@ -1086,7 +1175,9 @@
       this.modes = h('div', 'car-modes');
       this.modes.setAttribute('role', 'group');
       top.append(this.status, this.modes);
-      this.viewport.append(this.loading, top, this.hint);
+      this.walk = h('div', 'car-walk');
+      this.walk.hidden = !W.on;
+      this.viewport.append(this.loading, top, this.hint, this.walk);
       this.side = h('section', 'car-side ps-card');
       this.side.hidden = true;
 
@@ -1102,18 +1193,23 @@
       stage.appendChild(root);
 
       this.onKey = (e) => this.key(e);
+      this.onKeyUp = (e) => Walk.release(e.code);
       document.addEventListener('keydown', this.onKey);
+      document.addEventListener('keyup', this.onKeyUp);
       this.ro = new ResizeObserver(() => W.resize());
       this.ro.observe(this.viewport);
       W.attach(this.viewport);
       this.hintTimer = setTimeout(() => this.hideHint(), 9000);
       this.renderModes();
+      this.renderWalk();
     },
 
     /** Шаг завершён: сцена остаётся фоном под разбором, управление убирается. */
     unmount() {
       clearTimeout(this.hintTimer);
       document.removeEventListener('keydown', this.onKey);
+      document.removeEventListener('keyup', this.onKeyUp);
+      Walk.stop();
       if (this.ro) this.ro.disconnect();
       this.ro = null;
       if (this.root) this.root.classList.add('is-done');
@@ -1137,11 +1233,32 @@
 
     key(e) {
       if (e.key === 'Escape' && W.on && !this.list.hidden) { this.toggleList(false); this.listBtn.focus(); return; }
-      const p = run && !run.done && run.panel;
-      if (!p || p.single || !p.options || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (!run || run.done || e.ctrlKey || e.metaKey || e.altKey) return;
       if (e.target.closest && e.target.closest('input, textarea, select, .ps-modal')) return;
+      const dir = W.on && Walk.KEYS[e.code];
+      if (dir) { e.preventDefault(); Walk.press(e.code, dir); return; }
+      const p = run.panel;
+      if (!p || p.single || !p.options || e.repeat) return;
       const opt = p.options[Number(e.key) - 1];
       if (opt) { e.preventDefault(); p.onPick(opt.id); refresh(); }
+    },
+
+    /** Кнопки ходьбы для сенсорных экранов: идём, пока палец на кнопке. */
+    renderWalk() {
+      this.walk.textContent = '';
+      [['forward', 'up', [0, 1]], ['back', 'down', [0, -1]]].forEach(([name, pic, dir]) => {
+        const b = h('button', 'ps-btn car-walk__btn');
+        const end = () => Walk.release(name);
+        b.type = 'button';
+        b.innerHTML = icon(pic);
+        b.setAttribute('aria-label', T('car.ui.' + name));
+        b.addEventListener('pointerdown', (e) => { b.setPointerCapture(e.pointerId); Walk.press(name, dir); });
+        ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((type) => b.addEventListener(type, end));
+        b.addEventListener('contextmenu', (e) => e.preventDefault());
+        /* Enter, пробел и экранный диктор: один короткий шаг */
+        b.addEventListener('click', (e) => { if (e.detail === 0) { Walk.press(name, dir); setTimeout(end, 350); } });
+        this.walk.append(b);
+      });
     },
 
     toggleList(open) {
@@ -1172,7 +1289,7 @@
     render() {
       const focused = document.activeElement && document.activeElement.getAttribute('data-car-key');
       this.loading.textContent = T('car.ui.loading');
-      if (this.hintDefault) this.hint.textContent = T('car.ui.hint');
+      if (this.hintDefault) this.hint.textContent = T(TOUCH ? 'car.ui.hintTouch' : 'car.ui.hint');
       this.disclaimer.innerHTML = icon('warn');
       this.disclaimer.append(h('span', '', T('car.ui.disclaimer')));
 
@@ -1265,7 +1382,7 @@
   };
 
   /* ======================================================================== */
-  /* 8. Панели внутри шлема                                                    */
+  /* 9. Панели внутри шлема                                                    */
   /* ======================================================================== */
 
   const Hud = {
@@ -1392,7 +1509,7 @@
   };
 
   /* ======================================================================== */
-  /* 9. Логика шагов                                                           */
+  /* 10. Логика шагов                                                          */
   /*    { labels?, active(), act(id), status?(), panel?(), timeout() }         */
   /* ======================================================================== */
 
@@ -1777,7 +1894,7 @@
   }
 
   /* ======================================================================== */
-  /* 10. Шаги для core и запуск                                                */
+  /* 11. Шаги для core и запуск                                                */
   /* ======================================================================== */
 
   function makeStep(def, logic) {
@@ -1858,7 +1975,7 @@
   const setTitle = () => { document.title = T('car.title') + ' · PeşəSim'; };
   document.addEventListener('psim:lang', () => {
     setTitle();
-    UI.renderModes();
+    if (run) { UI.renderModes(); UI.renderWalk(); }
     refresh();
   });
 

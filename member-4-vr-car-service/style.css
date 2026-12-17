@@ -144,6 +144,39 @@
   transform: translate(-50%, 8px);
 }
 
+/* Кнопки ходьбы: только на сенсорных экранах, на компьютере работают WASD и стрелки */
+.car-walk { display: none; }
+
+@media (pointer: coarse) {
+  .car-walk:not([hidden]) {
+    position: absolute;
+    right: var(--ps-space-3);
+    bottom: var(--ps-space-3);
+    display: flex;
+    gap: var(--ps-space-2);
+    z-index: 2;
+  }
+
+  .car-walk__btn {
+    width: 56px;
+    height: 56px;
+    padding: 0;
+    justify-content: center;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  .car-walk__btn svg {
+    width: 24px;
+    height: 24px;
+    pointer-events: none;
+  }
+
+  .car-hint { bottom: calc(56px + var(--ps-space-5)); }
+}
+
 /* 4. Боковая панель выбора ------------------------------------------------- */
 .car-side {
   position: absolute;
@@ -379,6 +412,7 @@
 
 /* 8. Состояния и reduced motion --------------------------------------------- */
 .car-root.is-done .car-modes,
+.car-root.is-done .car-walk,
 .car-root.is-done .car-side,
 .car-root.is-done .car-bar__actions,
 .car-root.is-done .car-list,
