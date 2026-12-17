@@ -1,6 +1,434 @@
 /*
-  member-4-vr-car-service/style.css — только локальные стили модуля «VR Автосервис (WebXR / A-Frame)»
+  member-4-vr-car-service/style.css — локальные стили модуля «VR Автосервис (WebXR / A-Frame)»
   Владелец: Участник 4
-  ФАЙЛ-ЗАГЛУШКА. Код пишет ИИ участника по промпту: docs/PROMPT-04-vr-car-service.md
-  Перед работой прочитать: docs/00-CONTRACT.md
+  Правила (§2, §3 контракта): только префикс car-, только var(--ps-*), без литералов цвета и шрифтов,
+  анимируются только transform и opacity, есть prefers-reduced-motion.
+
+  Оглавление
+  1. Корень модуля и 3D-вьюпорт
+  2. Скрытый «парковочный» контейнер сцены
+  3. Оверлеи поверх сцены: режимы, статус, подсказка
+  4. Боковая панель выбора
+  5. Нижняя панель под сценой и строка «Учебная симуляция»
+  6. Список объектов (доступность)
+  7. Мобильная раскладка
+  8. Состояния и reduced motion
 */
+
+/* 1. Корень модуля и 3D-вьюпорт ------------------------------------------ */
+.car-root {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: clamp(440px, calc(100dvh - var(--ps-topbar-h)), 1200px);
+  background: var(--ps-bg);
+  color: var(--ps-text);
+}
+
+.car-viewport {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 320px;
+  overflow: hidden;
+  background: var(--ps-surface);
+  isolation: isolate;
+}
+
+.car-viewport > canvas {
+  touch-action: none;
+  outline: none;
+}
+
+.car-loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--ps-text-2);
+  font-size: var(--ps-fs-sm);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.car-loading[hidden],
+.car-hint[hidden],
+.car-modes[hidden] { display: none; }
+
+/* 2. Скрытый «парковочный» контейнер сцены --------------------------------
+   Сцена A-Frame живёт здесь, пока core показывает контекст/отчёт в #ps-stage.
+   Сам <a-scene> никогда не отсоединяется от DOM (иначе A-Frame уничтожает рендерер). */
+.car-scene-holder {
+  position: fixed;
+  inset: 0;
+  visibility: hidden;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: -1;
+}
+
+/* 3. Оверлеи поверх сцены --------------------------------------------------- */
+.car-overlay-top {
+  position: absolute;
+  inset: var(--ps-space-3) var(--ps-space-3) auto var(--ps-space-3);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--ps-space-2);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.car-overlay-top > * { pointer-events: auto; }
+
+.car-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ps-space-2);
+  max-width: min(560px, 62%);
+}
+
+.car-status .ps-chip {
+  background: color-mix(in srgb, var(--ps-surface) 88%, transparent);
+  backdrop-filter: blur(6px);
+}
+
+.car-modes {
+  display: inline-flex;
+  gap: var(--ps-space-1);
+  padding: var(--ps-space-1);
+  border: 1px solid var(--ps-border);
+  border-radius: var(--ps-radius-sm);
+  background: color-mix(in srgb, var(--ps-surface) 88%, transparent);
+  backdrop-filter: blur(6px);
+}
+
+.car-modes .ps-btn svg,
+.car-bar .ps-btn svg,
+.car-list .ps-btn svg,
+.car-side > .ps-btn svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+
+.car-held {
+  font: 600 var(--ps-fs-xs) / 1.2 var(--ps-font-mono);
+}
+
+.car-hint {
+  position: absolute;
+  left: 50%;
+  bottom: var(--ps-space-4);
+  width: max-content;
+  max-width: calc(100% - var(--ps-space-6));
+  padding: var(--ps-space-2) var(--ps-space-4);
+  border-radius: var(--ps-radius);
+  border: 1px solid var(--ps-border);
+  background: color-mix(in srgb, var(--ps-surface) 90%, transparent);
+  color: var(--ps-text-2);
+  font-size: var(--ps-fs-sm);
+  text-align: center;
+  pointer-events: none;
+  transform: translateX(-50%);
+  opacity: 1;
+  transition: opacity var(--ps-dur-slow) var(--ps-ease), transform var(--ps-dur-slow) var(--ps-ease);
+  z-index: 2;
+}
+
+.car-hint.is-hidden {
+  opacity: 0;
+  transform: translate(-50%, 8px);
+}
+
+/* Кнопки ходьбы: только на сенсорных экранах, на компьютере работают WASD и стрелки */
+.car-walk { display: none; }
+
+@media (pointer: coarse) {
+  .car-walk:not([hidden]) {
+    position: absolute;
+    right: var(--ps-space-3);
+    bottom: var(--ps-space-3);
+    display: flex;
+    gap: var(--ps-space-2);
+    z-index: 2;
+  }
+
+  .car-walk__btn {
+    width: 56px;
+    height: 56px;
+    padding: 0;
+    justify-content: center;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  .car-walk__btn svg {
+    width: 24px;
+    height: 24px;
+    pointer-events: none;
+  }
+
+  .car-hint { bottom: calc(56px + var(--ps-space-5)); }
+}
+
+/* 4. Боковая панель выбора ------------------------------------------------- */
+.car-side {
+  position: absolute;
+  top: calc(var(--ps-space-3) + 52px);
+  right: var(--ps-space-3);
+  width: min(380px, 44%);
+  max-height: calc(100% - 52px - var(--ps-space-6));
+  overflow: auto;
+  display: grid;
+  gap: var(--ps-space-3);
+  padding: var(--ps-space-4);
+  background: color-mix(in srgb, var(--ps-surface) 94%, transparent);
+  backdrop-filter: blur(8px);
+  z-index: 2;
+  transform: translateY(0);
+  opacity: 1;
+  transition: opacity var(--ps-dur) var(--ps-ease), transform var(--ps-dur) var(--ps-ease);
+}
+
+.car-side[hidden] { display: none; }
+
+.car-side__log {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ps-space-2);
+}
+
+.car-side__title {
+  margin: 0;
+  font: 600 var(--ps-fs-lg) / 1.3 var(--ps-font-display);
+  color: var(--ps-text);
+}
+
+.car-side__sub {
+  margin: 0;
+  font: 600 var(--ps-fs-sm) / 1.3 var(--ps-font-display);
+  color: var(--ps-text-2);
+}
+
+.car-checklist {
+  display: grid;
+  gap: var(--ps-space-2);
+}
+
+.car-check .car-check__box {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  margin-right: var(--ps-space-2);
+  border-radius: var(--ps-radius-xs);
+  border: 1px solid var(--ps-border-strong);
+  color: var(--ps-on-accent);
+  vertical-align: middle;
+}
+
+.car-check .car-check__box svg {
+  width: 14px;
+  height: 14px;
+  opacity: 0;
+  transform: scale(.6);
+  transition: opacity var(--ps-dur-fast) var(--ps-ease), transform var(--ps-dur-fast) var(--ps-ease);
+}
+
+.car-check[aria-pressed="true"] .car-check__box {
+  background: var(--ps-accent);
+  border-color: var(--ps-accent);
+}
+
+.car-check[aria-pressed="true"] .car-check__box svg {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.car-reading {
+  display: flex;
+  align-items: baseline;
+  gap: var(--ps-space-2);
+  padding: var(--ps-space-2) var(--ps-space-3);
+  border-radius: var(--ps-radius-sm);
+  background: var(--ps-surface-2);
+  border: 1px solid var(--ps-border);
+  color: var(--ps-text-2);
+  font-size: var(--ps-fs-sm);
+}
+
+.car-reading b {
+  font: 600 var(--ps-fs-xl) / 1 var(--ps-font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--ps-accent);
+}
+
+/* 5. Нижняя панель под сценой ---------------------------------------------- */
+.car-bar {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ps-space-2) var(--ps-space-3);
+  padding: var(--ps-space-3) var(--ps-space-4);
+  border-top: 1px solid var(--ps-border);
+  background: var(--ps-surface);
+}
+
+.car-bar__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ps-space-2);
+  margin-left: auto;
+}
+
+.car-disclaimer {
+  display: flex;
+  align-items: center;
+  gap: var(--ps-space-2);
+  flex: 1 1 260px;
+  min-width: 0;
+  margin: 0;
+  color: var(--ps-text-muted);
+  font-size: var(--ps-fs-xs);
+  line-height: 1.35;
+}
+
+.car-disclaimer svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  color: var(--ps-warning);
+}
+
+/* 6. Список объектов --------------------------------------------------------- */
+.car-list {
+  position: absolute;
+  left: var(--ps-space-4);
+  bottom: calc(100% + var(--ps-space-2));
+  width: min(360px, calc(100% - var(--ps-space-6)));
+  max-height: min(420px, 60vh);
+  overflow: auto;
+  display: grid;
+  gap: var(--ps-space-2);
+  padding: var(--ps-space-3);
+  z-index: 3;
+  transform: translateY(0);
+  opacity: 1;
+  transition: opacity var(--ps-dur-fast) var(--ps-ease), transform var(--ps-dur-fast) var(--ps-ease);
+}
+
+.car-list[hidden] { display: none; }
+
+.car-list__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ps-space-2);
+}
+
+.car-list__title {
+  margin: 0;
+  font: 600 var(--ps-fs-md) / 1.3 var(--ps-font-display);
+}
+
+.car-list__empty {
+  margin: 0;
+  color: var(--ps-text-muted);
+  font-size: var(--ps-fs-sm);
+}
+
+.car-list__items {
+  display: grid;
+  gap: var(--ps-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Режим без WebGL: список объектов вместо сцены */
+.car-root--flat .car-list {
+  position: static;
+  width: auto;
+  max-width: 480px;
+  max-height: none;
+  margin: calc(var(--ps-space-6) * 2) var(--ps-space-4) var(--ps-space-4);
+}
+
+.car-noscript {
+  grid-area: stage;
+  margin: var(--ps-space-5);
+  color: var(--ps-text-2);
+}
+
+/* 7. Мобильная раскладка ----------------------------------------------------- */
+@media (max-width: 720px) {
+  .car-root {
+    min-height: calc(100dvh - var(--ps-topbar-h) - 48px);
+  }
+
+  .car-viewport {
+    min-height: min(50dvh, 480px);
+  }
+
+  .car-status { max-width: 100%; }
+
+  .car-side {
+    position: static;
+    width: auto;
+    max-height: none;
+    margin: 0;
+    border-radius: 0;
+    border-left: 0;
+    border-right: 0;
+    backdrop-filter: none;
+  }
+
+  .car-list {
+    left: var(--ps-space-3);
+    width: calc(100% - var(--ps-space-5));
+  }
+
+  /* строка «Учебная симуляция» видна всегда, даже если панель выбора длиннее экрана */
+  .car-bar {
+    position: sticky;
+    bottom: 0;
+    z-index: 3;
+  }
+
+  .car-bar__actions {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .car-bar__actions .ps-btn { flex: 1 1 auto; justify-content: center; }
+}
+
+/* 8. Состояния и reduced motion --------------------------------------------- */
+.car-root.is-done .car-modes,
+.car-root.is-done .car-walk,
+.car-root.is-done .car-side,
+.car-root.is-done .car-bar__actions,
+.car-root.is-done .car-list,
+.car-root.is-done .car-hint {
+  display: none;
+}
+
+.car-root.is-done .car-viewport > canvas {
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .car-hint,
+  .car-side,
+  .car-list,
+  .car-check .car-check__box svg {
+    transition: none;
+  }
+}
