@@ -2,7 +2,13 @@
 
 Peşələri brauzerdə risksiz sınamaq üçün tədris platforması. Bir ana səhifə, dörd hazır layihə. Quraşdırma lazım deyil: sayt adi HTML, CSS və JavaScript-dir.
 
-**Sayt:** ünvan dərc olunandan sonra burada görünəcək.
+**Sayt:** https://praktiq-az.vercel.app
+
+Telefonla açmaq üçün kodu skan edin:
+
+<img src="qr/praktiq-qr.png" width="220" alt="QR-kod: https://praktiq-az.vercel.app">
+
+Çap üçün A4 vərəqi: https://praktiq-az.vercel.app/qr/
 
 ## Hansı layihə hansı qovluqdadır
 
@@ -31,11 +37,12 @@ Sonra brauzerdə `http://localhost:8000` ünvanını açın. Node.js varsa, `npx
 
 İnternet lazımdır: Three.js, A-Frame və şriftlər CDN-dən yüklənir. Telefonda kamera və VR yalnız HTTPS ünvanında işləyir.
 
-## shared/ və docs/
+## shared/, qr/ və docs/
 
 - [shared/design-system.css](shared/design-system.css): ümumi rənglər, şriftlər və düymələr.
 - [shared/core.js](shared/core.js): 1 və 4-cü layihələrin ümumi nüvəsi (addımlar, ballar, sertifikat, AZ / RU).
 - [shared/hub.js](shared/hub.js): ana səhifədə dil dəyişdiricisi.
+- [qr/](qr/): saytın QR-kodu (SVG, PNG) və çap üçün A4 vərəqi.
 - [docs/](docs/): layihənin ilkin texniki tapşırıqları. Onlarda platformanın köhnə adı PeşəSim qalıb.
 
 2 və 3-cü layihələr ümumi nüvədən istifadə etmir, onların öz balları var.
