@@ -1,6 +1,27 @@
-<!--
-  member-1-ar-clinic/index.html — AR Клиника (Хирург)
-  Владелец: Участник 1
-  ФАЙЛ-ЗАГЛУШКА. Код пишет ИИ участника по промпту: docs/PROMPT-01-ar-clinic.md
-  Перед работой прочитать: docs/00-CONTRACT.md
--->
+<!DOCTYPE html>
+<html lang="az">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="PeşəSim: stomatologiya üzrə tədris simulyatoru">
+  <title>Stomatologiya simulyatoru · PeşəSim</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+  <link rel="stylesheet" href="../shared/design-system.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="../shared/core.js"></script>
+  <script type="importmap">
+    {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+  </script>
+</head>
+<body data-track="clinic" class="ps-app">
+  <header id="ps-topbar"></header>
+  <aside id="ps-metrics"></aside>
+  <main id="ps-stage" class="ps-stage" tabindex="-1"></main>
+  <div id="ps-feedback" aria-live="polite"></div>
+  <section id="ps-report" hidden></section>
+  <noscript>Simulyasiya üçün JavaScript aktiv olmalıdır. / Для симуляции нужен JavaScript.</noscript>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
