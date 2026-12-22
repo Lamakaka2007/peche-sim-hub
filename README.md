@@ -2,6 +2,8 @@
 
 Peşələri brauzerdə risksiz sınamaq üçün tədris platforması. Bir ana səhifə, dörd hazır layihə. Quraşdırma lazım deyil: sayt adi HTML, CSS və JavaScript-dir.
 
+🥈 **«İdeaton – İdeyadan məşğulluğa» layihəsinin Bakı finalında II yer** (dekabr 2026, 11 komanda arasında). Komanda: **PheoNex**, Xəzər Universiteti. Təşkilatçı: Dövlət Məşğulluq Agentliyi.
+
 **Sayt:** https://praktiq-az.vercel.app
 
 Telefonla açmaq üçün kodu skan edin:
