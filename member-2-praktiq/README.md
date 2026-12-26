@@ -1,27 +1,9 @@
-# PraktiQ
+# CNC Operator Lab
 
-PraktiQ is a vocational BakuStore e-commerce data simulator. It is a static, browser-only application with no backend; progress is stored in localStorage. Its minimalist typography and navigation follow the supplied reference project.
+3D şaquli frez dəzgahı (VMC-01) üzərində təlim: quraşdırma, əl ilə ox hərəkəti, G-kod proqramı və hazır detalın yoxlanması. Backend yoxdur, tərəqqi brauzerin yaddaşında (`localStorage`) qalır.
 
-## Run locally
+Mənbə: [Aygul1007/praktiq2](https://github.com/Aygul1007/praktiq2), yığılmış versiya (`dist`). `assets/` qovluğundakı fayllar yığılmış koddur, onları əl ilə dəyişməyin: dəyişiklik ilkin kodda edilir və yenidən yığılır.
 
-Python 3 is required. From this folder run:
+`index.html` faylında platforma üçün dəyişənlər: fayl yolları nisbi edilib (`./assets/`), səhifənin adı və PraktIQ ana səhifəsinə qayıdış keçidi əlavə olunub.
 
-```powershell
-python -m http.server 8000
-```
-
-Then open [http://localhost:8000](http://localhost:8000). Stop the server with Ctrl+C.
-
-## Features
-
-- Azerbaijani dashboard and two-stage BakuStore scenario with 36 seeded sales records.
-- Editable, sortable, searchable data table; issue filter, duplicate removal, CSV import/export, and reset.
-- Cleaning assessment based on remaining data quality issues.
-- Report validation and skill scorecard based on dataset metrics and completed lab work.
-- Beginner mode uses 36 records; Intermediate adds eight more records, fewer hints, and a 12-minute cleaning challenge.
-- Print styles for the report and final assessment.
-- Separate CNC Operator Simulator with an interactive Three.js VMC, editable G-code, voxel stock removal, run/pause/step controls, and measured part inspection.
-
-## Network note
-
-The app itself is local. Three.js and OrbitControls are loaded from jsDelivr for the CNC module, so the 3D machine needs an internet connection.
+Three.js faylın içindədir; internet yalnız şriftlər üçün lazımdır.

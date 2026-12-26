@@ -17,13 +17,13 @@ Telefonla açmaq üçün kodu skan edin:
 | Layihə | GitHub qovluğu | 2 dəqiqəyə nəyi sınamalı |
 |---|---|---|
 | **Stomatologiya** | [member-1-ar-clinic](member-1-ar-clinic/) | 3D modeldə dişə toxunun, sonra «Tam məşqə başla» düyməsini basın |
-| **Data və CNC** | [member-2-praktiq](member-2-praktiq/) | «Data Cleaning Lab»-da bir xananı düzəldin, «CNC Operator»-da «Evə qaytar» → «AUTO» → «Başlat» düymələrini basın |
+| **CNC dəzgahı** (CNC Operator Lab) | [member-2-praktiq](member-2-praktiq/) | «Dəzgah sahəsi»ni açın, iki təhlükəsizlik sualına cavab verin, sonra «Evə qaytar» → «AUTO» → «Başlat» düymələrini basın |
 | **Elektronika** (ElektroLab) | [member-3-ar-electronics](member-3-ar-electronics/) | 10 laboratoriyadan birini açın və dövrəni yoxlayın |
 | **Avtoservis** | [member-4-vr-car-service](member-4-vr-car-service/) | Qarajda birinci addımı keçin; VR dəstəyi olan cihazda VR rejimini açın |
 
 Hər qovluqda giriş faylı `index.html`-dir. Ana səhifə kökdəki [index.html](index.html) faylıdır.
 
-Dil: ana səhifə, Stomatologiya və Avtoservis azərbaycanca və rusca, Data və CNC ilə Elektronika yalnız azərbaycancadır.
+Dil: ana səhifə, Stomatologiya və Avtoservis azərbaycanca və rusca, CNC dəzgahı ilə Elektronika yalnız azərbaycancadır.
 
 ## Öz kompüterinizdə işə salmaq
 
