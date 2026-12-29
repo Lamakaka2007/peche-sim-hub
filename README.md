@@ -25,6 +25,17 @@ Hər qovluqda giriş faylı `index.html`-dir. Ana səhifə kökdəki [index.html
 
 Dil: ana səhifə, Stomatologiya və Avtoservis azərbaycanca və rusca, CNC dəzgahı ilə Elektronika yalnız azərbaycancadır.
 
+## Komanda
+
+| Kim | Nəyə cavabdeh olub |
+|---|---|
+| **Hüseyn Həsənov**, komanda lideri | Avtoservis modulu, bütün modulların bir platformada birləşdirilməsi |
+| **Aygül İbrahimova** | CNC dəzgahı |
+| **Məryəm Süleymanova** | Stomatologiya |
+| **Kamran Məmmədov** | Elektronika (ElektroLab) |
+
+Avtoservis, Stomatologiya, ümumi nüvə və ana səhifə süni intellektin (Claude) köməyi ilə hazırlanıb. Modullar repozitoriyaya bir hesabdan yüklənib, ona görə commit tarixçəsi kimin nə etdiyini göstərmir.
+
 ## Öz kompüterinizdə işə salmaq
 
 `index.html` faylını iki kliklə açmayın: 3D səhnələr və kamera yalnız server üzərindən işləyir. Lokal server açın:
